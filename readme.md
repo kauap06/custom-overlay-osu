@@ -2,7 +2,7 @@
 
 Overlay para tosu: capa do mapa, metadados, mods ativos, acertos e pp dentro de um cartão.
 
-![Gameplay](preview/playing.png)
+![Gameplay](preview/gameplay.gif)
 
 ## Tamanho
 
@@ -38,6 +38,14 @@ Poppins. Os tamanhos são medidos em tempo real (canvas + largura da coluna): t�
 até 28.7px (letreiro a 36px), artista/mapper de 25.7px até 16.7px, dados de 18.7px até 12.9px.
 
 ## Prévia
+
+Só o overlay, em loop:
+
+![Overlay em loop](preview/overlay.gif)
+
+Jogando:
+
+![Jogando](preview/playing.png)
 
 Nome longo virando letreiro:
 
