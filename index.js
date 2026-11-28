@@ -314,11 +314,11 @@ function renderMods(mods) {
 /* ---------- title auto-fit ---------- */
 
 /* short names get big letters; long ones scroll like a sign instead of shrinking away */
-const TITLE_MAX = 39.33;
-const TITLE_MIN = 24.5;
-const TITLE_MARQUEE = 30.8;
-const TITLE_GAP = 56;
-const TITLE_SPEED = 52;
+const TITLE_MAX = 46;
+const TITLE_MIN = 28.7;
+const TITLE_MARQUEE = 36;
+const TITLE_GAP = 65;
+const TITLE_SPEED = 61;
 const TITLE_REF = 100;
 
 let titleCtx = null;
@@ -481,12 +481,13 @@ function render(data) {
   const mapper = pick(map.mapper);
 
   const titleSize = fitTitle(title || "osu!");
-  setText(ui.artist, artist || "waiting for a beatmap");
+  setText(ui.artist, artist);
   setText(ui.mapper, mapper ? "mapped by " + mapper : "");
+  show(ui.sub, Boolean(artist || mapper));
   show(ui.subDot, Boolean(artist && mapper));
   /* long titles shrink the whole block so the hierarchy never flips */
-  const subMax = titleSize < 22.5 ? Math.max(14.3, titleSize - 1) : 22;
-  fitLine(ui.sub, 13.2, subMax);
+  const subMax = titleSize < 28.7 ? Math.max(16.7, titleSize - 1) : 25.7;
+  fitLine(ui.sub, 15.4, subMax);
 
   /* difficulty / stars / bpm / id */
   const version = pick(map.version);
@@ -506,7 +507,7 @@ function render(data) {
 
   renderMeta(parts);
   show(ui.meta, parts.length > 0);
-  if (parts.length > 0) fitLine(ui.meta, 11, Math.min(16, subMax - 1.5));
+  if (parts.length > 0) fitLine(ui.meta, 12.9, Math.min(18.7, subMax - 1.75));
 
   /* pp: current / maximum */
   const maxPp = Number(data && data.performance && data.performance.accuracy && data.performance.accuracy["100"]) || 0;

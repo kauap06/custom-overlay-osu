@@ -1,59 +1,49 @@
 # TrafficLight
 
-Overlay minimalista para tosu: capa do mapa de fundo, informações do beatmap, mods ativos,
-acertos e pp — tudo dentro de um cartão 2.59:1.
+Overlay para tosu: capa do mapa, metadados, mods ativos, acertos e pp dentro de um cartão.
 
 ![Gameplay](preview/playing.png)
 
 ## Tamanho
 
-- Fonte no OBS (ou navegador): **534 x 225**. O texto já preenche o cartão, então para a
-  transmissão basta escalar a fonte — nada mais precisa ser aumentado à mão.
-- Cartão: **512 x 198** (2.59:1), cantos de 14px, borda branca de 1.5px.
-- A pílula de pp fica sobre a borda superior do cartão, por isso os 27px extras de altura.
+- Fonte no OBS: **625 x 263** (o navegador usa o mesmo tamanho).
+- Cartão: **599 x 232**, cantos de 8px, borda de 2.3px.
+- A pílula de pp sobe sobre a borda superior do cartão — daí os 31px extras de altura.
+- No OBS, coloque a fonte em 625 x 263 e **reduza o item da cena para 50%** (~313 x 132):
+  o overlay desenha em 625 e o OBS só diminui a imagem, o que deixa texto e bordas mais
+  nítidos que deixar em tamanho cheio.
 
 ## Layout
 
-O texto fica à esquerda e os números da play numa coluna à direita, sem divisória — a separação
-é só o respiro entre as duas. Como o cartão é baixo, a divisão horizontal é o que mantém o título
-grande e os acertos legíveis ao mesmo tempo.
+Texto à esquerda, acertos à direita, sem divisória — a separação é o espaço entre as
+duas colunas.
 
 ## O que aparece
 
-- **Capa do mapa** dentro do cartão, escurecida por um scrim em degradê + vinheta suave
-  para o texto ficar legível sobre qualquer arte.
-- **Mods** com uma cor própria cada (incluindo as siglas do osu!lazer); siglas desconhecidas
-  recebem uma cor estável por hash. O multiplicador de rate fica neutro, em cinza.
-- **Título e artista romanizados**: usa o `title`/`artist` normal do mapa (a versão em inglês
-  que o osu! mostra); o campo `*Unicode` (japonês, coreano, cirílico…) só entra quando o mapa
-  não tem a versão romanizada.
-- **Título** que se ajusta ao nome: nomes curtos ganham letras grandes (até 39.3px) e vão
-  diminuindo até 22.5px; se ainda não couber, o nome vira **letreiro** — duas cópias rolando em
-  loop contínuo a 28.8px fixos, com máscara suave na borda direita. Nunca é cortado nem some.
-- **Artista** em branco e **mapper** em lavanda, para separar de relance quem canta de quem fez
-  o mapa. Dificuldade entre colchetes (`[Normal]`), estrelas em amarelo, BPM e `#id`
-  (`#1016347`). As duas linhas diminuem sozinhas quando o texto é longo, então nada some.
-- **100 / 50 / miss** na coluna da direita, com números grandes (30.8px) e rótulos (14.3px) nas
-  cores padrão do osu! (verde, amarelo, vermelho).
-- **PP** na pílula sem contorno e com sombra sólida: com pp atual, `470 / 612 PP` (atual sobre o
-  máximo de 100% de acurácia); sem pp atual (seleção, menu) aparece só o pp total do mapa, em
-  negrito e grande (`612 PP`), sem o `--`. Sem dado nenhum, a pílula some.
+- **Capa do mapa** dentro do cartão, com scrim em degradê e vinheta.
+- **Mods** com uma cor por mod; siglas desconhecidas recebem cor estável por hash, e o
+  multiplicador de rate fica neutro.
+- **Título e artista romanizados**: `title`/`artist` do mapa; `*Unicode` só como reserva.
+- **Título** de 46px até 28.7px conforme o nome; abaixo disso vira **letreiro** a 36px, com
+  duas cópias em loop e máscara de 35px na borda direita.
+- **Artista** em branco e **mapper** em lavanda; dificuldade `[Normal]`, estrelas amarelas,
+  BPM e `#id`.
+- **100 / 50 / miss** em 36px, com rótulos de 16.7px nas cores do osu!.
+- **PP** na pílula sem contorno e com sombra sólida: `470 / 612 PP` com pp atual, ou só
+  `612 PP` fora da gameplay. Sem dado, a pílula some.
 
 ## Tipografia
 
-Tudo usa Poppins. Os tamanhos são medidos em tempo real (canvas + largura da coluna): título
-de 39.3px até 22.5px (abaixo disso entra o letreiro, a 28.8px), linha do artista/mapper de 22px
-até 14.3px e a linha de dados de 16px até 11px. O ajuste roda a cada troca de mapa e nunca deixa texto
-vazando do cartão — é o que mantém tudo legível mesmo quando a fonte do OBS é escalada para
-a transmissão.
+Poppins. Os tamanhos são medidos em tempo real (canvas + largura da coluna): título de 46px
+até 28.7px (letreiro a 36px), artista/mapper de 25.7px até 16.7px, dados de 18.7px até 12.9px.
 
 ## Prévia
 
-Nome longo virando letreiro em loop:
+Nome longo virando letreiro:
 
 ![Título longo](preview/long-title.png)
 
-Fora da gameplay, só o pp total do mapa:
+Fora da gameplay, só o pp máximo:
 
 ![Seleção](preview/select.png)
 
@@ -63,27 +53,24 @@ Resultados:
 
 ## Barra de progresso
 
-A cor da barra é tirada do wallpaper do mapa: o overlay desenha a imagem num canvas 24x24,
-calcula a cor dominante saturada e normaliza o brilho. Se a imagem não puder ser lida
-(URL externa que suja o canvas), cai numa cor determinística por id de mapa — o mesmo mapa
-sempre recebe a mesma cor.
+Cor dominante do wallpaper, calculada num canvas 24x24 e normalizada no brilho. Sem acesso à
+imagem, usa uma cor fixa por id de mapa.
 
 ## Estados
 
 - **jogando**: mods, barra, 100/50/miss e pp ao vivo.
 - **resultados**: mesmos campos com os números finais.
-- **seleção**: prévia do mapa com o pp máximo; sem coluna de acertos.
-- **parado**: `osu! / waiting for a beatmap`, sem barra, sem acertos e sem pílula.
+- **seleção**: pp máximo; sem coluna de acertos.
+- **parado**: só `osu!`, sem barra, acertos ou pílula.
 
 ## Prévia sem o osu!
 
-Abra `index.html?demo` (ou defina `window.__DEMO__ = true`). A arte e os números são
-gerados localmente, num intervalo de 120ms.
+Abra `index.html?demo` (ou defina `window.__DEMO__ = true`).
 
 ## Fonte e ícones
 
-Poppins 500/600/700 auto-hospedada em `webfonts/`.
+Poppins 500/600/700 em `webfonts/`.
 
 ## Backup
 
-A versão original (v1.002) está em `legacy/`.
+Versão original (v1.002) em `legacy/`.
