@@ -2,7 +2,7 @@
 
 Overlay para tosu: capa do mapa, metadados, mods ativos, acertos e pp dentro de um cartão.
 
-![Gameplay](preview/gameplay.gif)
+![Gameplay](preview/gameplay1.gif)
 
 ## Tamanho
 
