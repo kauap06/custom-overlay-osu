@@ -298,8 +298,8 @@ function renderMods(mods) {
     const chip = document.createElement("span");
     chip.className = "mod";
     chip.textContent = acronym;
+    if (acronym.length > 2) chip.classList.add("long");
     chip.style.setProperty("--m", color);
-    chip.style.setProperty("--mb", color + "55");
     ui.mods.appendChild(chip);
   });
 

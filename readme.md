@@ -7,7 +7,8 @@ Overlay para tosu: capa do mapa, metadados, mods ativos, acertos e pp dentro de 
 ## Tamanho
 
 - Fonte no OBS: **625 x 263** (o navegador usa o mesmo tamanho).
-- Cartão: **599 x 232**, cantos de 8px, borda de 2.3px.
+- Cartão: **599 x 232**, cantos de 8px, sem borda — o recorte vem do wallpaper e da
+  sombra.
 - A pílula de pp sobe sobre a borda superior do cartão — daí os 31px extras de altura.
 - No OBS, coloque a fonte em 625 x 263 e **reduza o item da cena para 50%** (~313 x 132):
   o overlay desenha em 625 e o OBS só diminui a imagem, o que deixa texto e bordas mais
@@ -21,8 +22,9 @@ duas colunas.
 ## O que aparece
 
 - **Capa do mapa** dentro do cartão, com scrim em degradê e vinheta.
-- **Mods** com uma cor por mod; siglas desconhecidas recebem cor estável por hash, e o
-  multiplicador de rate fica neutro.
+- **Mods** em círculos de 40px na cor de cada um, com a sigla em branco; siglas
+  desconhecidas recebem cor estável por hash, e o multiplicador de rate fica num chip
+  neutro.
 - **Título e artista romanizados**: `title`/`artist` do mapa; `*Unicode` só como reserva.
 - **Título** de 46px até 28.7px conforme o nome; abaixo disso vira **letreiro** a 36px, com
   duas cópias em loop e máscara de 35px na borda direita.

@@ -78,9 +78,9 @@ body {
   width: var(--card-w);
   height: var(--card-h);
   margin: 0 auto;
-  padding: 23px 21px 9px;
+  padding: 25.3px 23.3px 11.3px;
   overflow: hidden;
-  border: 2.3px solid rgba(255, 255, 255, 0.9);
+  border: none;
   border-radius: var(--radius);
   background: radial-gradient(120% 96% at 50% 0%, #2c1656 0%, #170b2d 58%, #0b0518 100%);
   box-shadow:
@@ -128,7 +128,7 @@ body {
   display: flex;
   flex: none;
   align-items: center;
-  height: 37px;
+  height: 41px;
 }
 
 .mods {
@@ -143,21 +143,41 @@ body {
   display: inline-flex;
   flex: none;
   align-items: center;
-  height: 35px;
-  padding: 0 14px;
-  border: 1px solid var(--mb, rgba(255, 255, 255, 0.14));
-  border-radius: 8px;
-  background: rgba(8, 4, 18, 0.6);
-  color: var(--m, #fff);
-  font-size: 19px;
-  font-weight: 600;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border: none;
+  border-radius: 50%;
+  background:
+    linear-gradient(rgba(9, 5, 18, 0.36), rgba(9, 5, 18, 0.36)),
+    var(--m, #ffffff);
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: 700;
   line-height: 1;
-  letter-spacing: 0.02em;
+  letter-spacing: 0;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.35);
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.45);
+}
+
+.mod.long {
+  font-size: 12.5px;
+  letter-spacing: -0.04em;
 }
 
 .mod.rate {
-  color: rgba(255, 255, 255, 0.66);
-  border-color: rgba(255, 255, 255, 0.1);
+  width: auto;
+  height: 32px;
+  padding: 0 12px;
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  border-radius: 999px;
+  background: rgba(8, 4, 18, 0.6);
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 16.5px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-shadow: none;
+  box-shadow: none;
 }
 
 /* ---------- body: info left, stats right ---------- */
@@ -306,7 +326,7 @@ body {
   flex: none;
   flex-direction: column;
   justify-content: center;
-  gap: 7px;
+  gap: 4px;
   width: 150px;
 }
 
