@@ -1,0 +1,7 @@
+Usecase: ingame, obs-overlay
+Name: TrafficLight
+Version: 4.240
+Author: cyperdark
+CompatibleWith: tosu
+Resolution: 534x225
+authorLinks: https://github.com/cyperdark,https://twitter.com/cpol_owo,https://discord.gg/rYHNggbhyY
