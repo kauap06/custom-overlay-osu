@@ -30,7 +30,8 @@ const ui = {
   progress: $('progress'),
   h100: $('h100'),
   h50: $('h50'),
-  h0: $('h0')
+  h0: $('h0'),
+  sb: $('sb')
 };
 
 /* one colour per mod, bright enough to sit on the dark chip */
@@ -79,13 +80,13 @@ const FILTERS = [
   ] },
   { field: 'play', keys: [
     { field: 'mods', keys: ['name', 'rate', 'array'] },
-    { field: 'hits', keys: ['300', '100', '50', '0'] },
+    { field: 'hits', keys: ['300', '100', '50', '0', 'sliderBreaks'] },
     { field: 'combo', keys: ['current', 'max'] },
     { field: 'pp', keys: ['current'] }
   ] },
   { field: 'resultsScreen', keys: [
     'maxCombo',
-    { field: 'hits', keys: ['300', '100', '50', '0'] },
+    { field: 'hits', keys: ['300', '100', '50', '0', 'sliderBreaks'] },
     { field: 'pp', keys: ['current'] }
   ] },
   { field: 'performance', keys: [{ field: 'accuracy', keys: ['100'] }] },
@@ -538,7 +539,7 @@ function render(data) {
   const hits = playing ? (play && play.hits) : atResults ? (results && results.hits) : null;
 
   if (hits) {
-    [["100", ui.h100], ["50", ui.h50], ["0", ui.h0]].forEach(([key, node]) => {
+    [["100", ui.h100], ["50", ui.h50], ["0", ui.h0], ["sliderBreaks", ui.sb]].forEach(([key, node]) => {
       setText(node, String(Number(hits[key]) || 0));
     });
   }
@@ -608,7 +609,7 @@ function runDemo() {
   const demo = {
     state: { name: "play" },
     play: {
-      hits: { "300": 561, "100": 2, "50": 0, "0": 0 },
+      hits: { "300": 561, "100": 2, "50": 0, "0": 0, sliderBreaks: 1 },
       combo: { current: 187, max: 187 },
       mods: { name: "HDDT", rate: 1.45, array: [{ acronym: "HD" }, { acronym: "DT" }] },
       pp: { current: 470 }
@@ -639,6 +640,7 @@ function runDemo() {
       demo.play.combo.max = Math.max(demo.play.combo.max, demo.play.combo.current);
     }
     if (tick % 53 === 0) demo.play.hits["100"] += 1;
+    if (tick % 197 === 0) demo.play.hits.sliderBreaks += 1;
     if (tick % 131 === 0) {
       demo.play.hits["0"] += 1;
       demo.play.combo.current = 0;

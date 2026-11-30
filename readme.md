@@ -2,8 +2,6 @@
 
 Overlay para tosu: capa do mapa, metadados, mods ativos, acertos e pp dentro de um cartão.
 
-![Gameplay](preview/gameplay1.gif)
-
 ## Tamanho
 
 - Fonte no OBS: **625 x 263** (o navegador usa o mesmo tamanho).
@@ -22,7 +20,7 @@ duas colunas.
 ## O que aparece
 
 - **Capa do mapa** dentro do cartão, com scrim em degradê e vinheta.
-- **Mods** em círculos de 40px na cor de cada um, com a sigla em branco; siglas
+- **Mods** em círculos de 48px na cor de cada um, com a sigla em branco; siglas
   desconhecidas recebem cor estável por hash, e o multiplicador de rate fica num chip
   neutro.
 - **Título e artista romanizados**: `title`/`artist` do mapa; `*Unicode` só como reserva.
@@ -30,7 +28,8 @@ duas colunas.
   duas cópias em loop e máscara de 35px na borda direita.
 - **Artista** em branco e **mapper** em lavanda; dificuldade `[Normal]`, estrelas amarelas,
   BPM e `#id`.
-- **100 / 50 / miss** em 36px, com rótulos de 16.7px nas cores do osu!.
+- **100 / 50 / miss** em 33px, com rótulos de 16.7px nas cores do osu!, e **SB** logo
+  abaixo do miss no mesmo tamanho, em cinza claro.
 - **PP** na pílula sem contorno e com sombra sólida: `470 / 612 PP` com pp atual, ou só
   `612 PP` fora da gameplay. Sem dado, a pílula some.
 
@@ -68,7 +67,7 @@ imagem, usa uma cor fixa por id de mapa.
 
 ## Estados
 
-- **jogando**: mods, barra, 100/50/miss e pp ao vivo.
+- **jogando**: mods, barra, 100/50/miss, SB e pp ao vivo.
 - **resultados**: mesmos campos com os números finais.
 - **seleção**: pp máximo; sem coluna de acertos.
 - **parado**: só `osu!`, sem barra, acertos ou pílula.
