@@ -3,7 +3,7 @@
 **No OBS** — browser source com este caminho, tamanho **625 x 263**, fundo transparente:
 
 ```
-http://127.0.0.1:24050/aether%20luminous/index.html
+http://127.0.0.1:24050/aether%20luminous/
 ```
 
 Overlay para tosu: capa do mapa, metadados, mods ativos, acertos e pp dentro de um cartão.
