@@ -1,4 +1,4 @@
-# TrafficLight
+# aether luminous
 
 Overlay para tosu: capa do mapa, metadados, mods ativos, acertos e pp dentro de um cartão.
 
@@ -80,6 +80,3 @@ Abra `index.html?demo` (ou defina `window.__DEMO__ = true`).
 
 Poppins 500/600/700 em `webfonts/`.
 
-## Backup
-
-Versão original (v1.002) em `legacy/`.

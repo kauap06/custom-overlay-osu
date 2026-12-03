@@ -1,6 +1,6 @@
 Usecase: ingame, obs-overlay
-Name: TrafficLight
-Version: 4.250
+Name: aether luminous
+Version: 1.0
 Author: cyperdark
 CompatibleWith: tosu
 Resolution: 625x263

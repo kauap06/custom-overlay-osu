@@ -1,5 +1,5 @@
 /* =============================================================
-   TrafficLight - minimal 16:9 restyle (original by cyperdark)
+   aether luminous - minimal 16:9 card (original by cyperdark)
    -------------------------------------------------------------
    Data source: tosu advanced websocket -> ws://<host>/websocket/v2
    Layout preview without osu!: open index.html?demo
