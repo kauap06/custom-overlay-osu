@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>aether-minimal</title>
+  <link rel="stylesheet" href="css/main.css">
+</head>
+<body>
+  <main class="overlay is-idle" id="overlay">
+    <section class="card" id="card" role="group" aria-label="Performance overlay">
+      <div class="hero">
+        <span class="hero-value" id="currentPp">&ndash;</span>
+      </div>
+
+      <div class="total" id="total">
+        <span class="total-value" id="totalPp">&ndash;</span>
+      </div>
+
+      <div class="judges" id="judges">
+        <div class="judge" data-judge="100" role="group" aria-label="100s">
+          <span class="judge-value" data-value>0</span>
+          <span class="judge-dot" aria-hidden="true"></span>
+        </div>
+        <div class="judge" data-judge="50" role="group" aria-label="50s">
+          <span class="judge-value" data-value>0</span>
+          <span class="judge-dot" aria-hidden="true"></span>
+        </div>
+        <div class="judge" data-judge="miss" role="group" aria-label="Misses">
+          <span class="judge-value" data-value>0</span>
+          <span class="judge-dot" aria-hidden="true"></span>
+        </div>
+        <div class="judge judge-sb" data-judge="sb" role="group" aria-label="Slider breaks">
+          <span class="judge-value" data-value>0</span>
+          <span class="judge-dot" aria-hidden="true"></span>
+        </div>
+      </div>
+
+      <span class="rule" aria-hidden="true"></span>
+
+      <div class="rank is-empty" id="rankWrap">
+        <span class="rank-value" id="rank">SS</span>
+      </div>
+
+      <div class="progress" aria-hidden="true"><div class="progress-fill" id="progress"></div></div>
+    </section>
+
+    <div class="shelf" id="shelf">
+      <span class="ceiling">
+        <span class="ceiling-value" id="maxPp">0</span>
+      </span>
+
+      <div class="mods" id="mods" role="group" aria-label="Mods"></div>
+    </div>
+  </main>
+
+  <script src="deps/reconnecting-websocket.min.js"></script>
+  <script src="index.js"></script>
+</body>
+</html>

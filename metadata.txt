@@ -1,0 +1,7 @@
+Usecase: ingame, obs-overlay
+Name: aether-minimal
+Version: 1.0
+Author: kauap06
+CompatibleWith: tosu
+Resolution: 340x70
+authorLinks: https://github.com/kauap06

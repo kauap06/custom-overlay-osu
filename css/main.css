@@ -1,0 +1,380 @@
+/* =============================================================
+   aether-minimal - flat performance plate for tosu
+   Canvas 340x70, transparent outside the card.
+   Everything data-driven lives in index.js.
+   ============================================================= */
+
+@font-face {
+  font-family: "Plex";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("../fonts/plex-var.woff2") format("woff2");
+}
+
+:root {
+  --canvas-w: 340px;
+  --canvas-h: 70px;
+
+  /* surface: frosted glass, the play shows through the plate */
+  --surface: rgba(12, 12, 16, 0.85);
+  --glass: rgba(255, 255, 255, 0.055);
+  --line: rgba(255, 255, 255, 0.11);
+
+  /* ink */
+  --ink: #f2f2f4;
+  --ink-2: #c3c3cb;
+  --muted: #b0b0bb;
+  --faint: #96969f;
+
+  /* judgements */
+  --j100: #6fd3a0;
+  --j50: #e5c55e;
+  --jmiss: #ec7169;
+  --jsb: #8f8f99;
+
+  /* set by the rank of the play */
+  --rank: #eac15b;
+
+  /* the ceiling pill: the only fixed hue on the plate */
+  --violet: #6f4ae0;
+  --violet-ink: #f3eeff;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  width: var(--canvas-w);
+  height: var(--canvas-h);
+  overflow: hidden;
+  background: transparent;
+}
+
+body {
+  color: var(--ink);
+  font-family: "Plex", "Segoe UI", sans-serif;
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.overlay {
+  position: relative;
+  width: var(--canvas-w);
+  height: var(--canvas-h);
+}
+
+/* ---------- plate ---------- */
+
+.card {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  width: calc(var(--canvas-w) - 8px);
+  height: 52px;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  background: var(--surface);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.09),
+    inset 0 -14px 24px -20px rgba(0, 0, 0, 0.8),
+    0 12px 24px -20px rgba(0, 0, 0, 0.95),
+    0 16px 40px -18px rgba(0, 0, 0, 0.9),
+    0 3px 10px -8px rgba(0, 0, 0, 0.8);
+}
+
+/* the glass is its own layer: the plate's text can change every frame without
+   forcing the blur to be re-rastered, which kept dropping it in captures */
+.card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(180deg, var(--glass), rgba(255, 255, 255, 0) 58%);
+  -webkit-backdrop-filter: blur(16px) saturate(150%);
+  backdrop-filter: blur(16px) saturate(150%);
+  pointer-events: none;
+}
+
+/* ---------- current pp ---------- */
+
+/* in play the number opens the plate under its stage; is-idle swaps it for the
+   total further down the same column */
+.hero {
+  position: absolute;
+  top: 4px;
+  right: 227px;
+  left: 0;
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 6px;
+}
+
+.overlay.is-idle .hero {
+  display: none;
+}
+
+.hero-value {
+  color: var(--ink);
+  font-size: 36px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.035em;
+}
+
+/* ---------- total pp (outside play) ---------- */
+
+/* the ceiling takes the spot under the stage once the play's own pp is gone:
+   no pill, just the small key and the number */
+.total {
+  position: absolute;
+  top: 0;
+  right: 227px;
+  bottom: 0;
+  left: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+}
+
+.overlay.is-idle .total {
+  display: flex;
+}
+
+/* the one number of the plate while nothing is being played; 34px reaches the
+   cap height of the pp above it, so the column does not jump */
+.total-value {
+  color: var(--ink);
+  font-size: 34px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+
+/* ---------- shelf ---------- */
+
+/* everything that hangs on the plate's lower lip: the ceiling pill and the mod
+   pucks. Its centre sits on the border, so both cut the edge in half. */
+.shelf {
+  position: absolute;
+  top: 47px;
+  left: 4px;
+  right: 4px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 22px;
+  /* 24px of inset puts the pill's centre on the pp's centre, at x 56.5 */
+  padding: 0 10px 0 24px;
+}
+
+.overlay.is-idle .shelf {
+  display: none;
+}
+
+/* ---------- ceiling pill (max pp in play) ---------- */
+
+.ceiling {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  /* one width for any digit count, so the pill never drifts off the pp's axis */
+  min-width: 57px;
+  height: 22px;
+  padding: 0 10px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 11px;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0) 62%),
+    var(--violet);
+  box-shadow:
+    0 7px 14px -10px rgba(0, 0, 0, 0.95),
+    inset 0 -6px 10px -8px rgba(0, 0, 0, 0.6);
+  color: var(--violet-ink);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.ceiling-value {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+/* ---------- mods ---------- */
+
+.mods {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.mods:empty {
+  display: none;
+}
+
+/* one puck per mod, filled with the colour of its family, hung on the lip */
+.mod {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--m-fg, var(--ink-2));
+  box-shadow:
+    0 4px 8px -5px rgba(0, 0, 0, 0.95),
+    inset 0 -3px 5px -3px rgba(0, 0, 0, 0.45);
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+/* three letters have to shrink to stay inside the puck */
+.mod.is-wide {
+  font-size: 9px;
+  letter-spacing: -0.03em;
+}
+
+/* shown when the row cannot fit every mod: a ringed disc, not a category */
+.mod-more {
+  background: rgba(255, 255, 255, 0.13);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.24),
+    0 4px 8px -5px rgba(0, 0, 0, 0.95);
+  color: var(--ink);
+}
+
+/* ---------- judgements ---------- */
+
+.judges {
+  position: absolute;
+  top: 9px;
+  left: 103px;
+  display: flex;
+  justify-content: space-between;
+  width: 138px;
+}
+
+.judge {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 32px;
+}
+
+.judge-value {
+  color: var(--ink);
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+.judge-sb .judge-value {
+  color: var(--muted);
+}
+
+.judge-dot {
+  width: 4px;
+  height: 4px;
+  margin-top: 4px;
+  border-radius: 50%;
+}
+
+.judge[data-judge="100"] .judge-dot {
+  background: var(--j100);
+}
+
+.judge[data-judge="50"] .judge-dot {
+  background: var(--j50);
+}
+
+.judge[data-judge="miss"] .judge-dot {
+  background: var(--jmiss);
+}
+
+.judge[data-judge="sb"] .judge-dot {
+  background: var(--jsb);
+}
+
+/* ---------- rank ---------- */
+
+.rule {
+  position: absolute;
+  top: 9px;
+  right: 82px;
+  width: 1px;
+  height: 26px;
+  background: var(--line);
+}
+
+.rank {
+  position: absolute;
+  top: 2px;
+  right: 11px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 66px;
+  height: 40px;
+}
+
+.rank-value {
+  color: var(--rank);
+  font-size: 36px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  transition: color 300ms ease;
+}
+
+.rank.is-empty .rank-value {
+  color: var(--faint);
+}
+
+/* ---------- progress ---------- */
+
+.progress {
+  position: absolute;
+  top: 0;
+  right: 9px;
+  left: 9px;
+  height: 2px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.07);
+}
+
+.progress-fill {
+  width: 0;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--rank);
+  transition: width 260ms linear, background-color 300ms ease;
+}
+
+.overlay.is-idle .progress {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .progress-fill,
+  .rank-value {
+    transition: none;
+  }
+}
