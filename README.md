@@ -1,6 +1,6 @@
 # aether-minimal
 
-Overlay de performance para **tosu**. Canvas de 340 x 70, fundo transparente.
+Overlay de performance para tosu, 340 x 70, fundo transparente.
 
 ## Instalação
 
@@ -8,39 +8,33 @@ Overlay de performance para **tosu**. Canvas de 340 x 70, fundo transparente.
 http://127.0.0.1:24050/aether-minimal/
 ```
 
-Browser Source de 340 x 70, *Shutdown source when not visible* desligado. Para aumentar,
-escale a fonte na cena: o overlay é desenhado em 340 e só é ampliado.
+Adicione como Browser Source de 340 x 70 com *Shutdown source when not visible* desligado. Para aumentar, escale a fonte na cena.
 
 ## Estados
 
-| jogando | seleção / menu |
-| --- | --- |
-| ![gameplay: pp atual, pílula do pp máximo e mods](preview/gameplay.png) | ![sem play: só o pp máximo e o rank SS](preview/idle.png) |
-| **resultados** | **fileira de 8 mods** |
-| ![resultados: pp final, barra cheia](preview/results.png) | ![fileira com oito discos de mod](preview/gameplay-many-mods.png) |
+![](preview/gameplay.png) ![](preview/idle.png)
+
+![](preview/results.png) ![](preview/gameplay-many-mods.png)
 
 ## Elementos
 
-- **pp atual** — na área da esquerda, sem unidade; nos resultados, o pp final.
-- **pp máximo** — o pp do mapa a 100% de acurácia (`performance.accuracy.100`). Fora da
-  gameplay ocupa o lugar do pp atual; na gameplay vira a pílula roxa abaixo dele.
-- **100 / 50 / miss / SB** — número e ponto colorido: verde, amarelo, vermelho, cinza.
-- **rank** — cor por nota, e a linha de progresso no topo usa a mesma cor.
-- **mods** — um disco por mod, sigla em branco; o excedente vira `+N`.
+- **pp atual:** à esquerda. Nos resultados, mostra o pp final.
+- **pp máximo:** pp do mapa com 100% de acurácia (`performance.accuracy.100`). Na gameplay fica na pílula roxa abaixo do pp atual; fora dela, ocupa o lugar do pp atual.
+- **100 / 50 / miss / SB:** verde, amarelo, vermelho e cinza.
+- **rank:** a linha de progresso usa a mesma cor da nota.
+- **mods:** um disco por mod. O excedente vira `+N`.
 
-![4x: o pp atual e a pílula do pp máximo no mesmo eixo](preview/detail.png)
+![](preview/detail.png)
 
 ## Cores
 
 | nota | cor |
 | --- | --- |
-| SS / S | `#eac15b` — `#cfd5de` com HD ou FL |
+| SS / S | `#eac15b` (`#cfd5de` com HD ou FL) |
 | A | `#6fd3a0` |
 | B | `#6fa8f5` |
 | C | `#ec86be` |
 | D | `#ec7169` |
-
-Mods seguem as quatro categorias do osu!:
 
 | categoria | mods | cor |
 | --- | --- | --- |
@@ -48,32 +42,23 @@ Mods seguem as quatro categorias do osu!:
 | aumento | HR DT NC HD FL | `#e05252` |
 | automação | AT CN RX AP SO | `#35c5d5` |
 | conversão | TP DA CL RD MR | `#6861cf` |
+| outros | | `#7d7d88` |
 
-Mod fora dessas quatro categorias — teclas, mods de brincadeira — usa `#7d7d88`.
-
-![4x: um disco de cada categoria](preview/mods.png)
+![](preview/mods.png)
 
 ## Rank
 
-`XH`/`X` viram **SS** e `SH`/`S` viram **S**. Com HD ou FL a nota sai prateada, letra e barra
-juntas. Se o tosu não mandar o rank (alguns replays), a nota é calculada pela acurácia e pelos
-misses.
+`XH`/`X` aparecem como SS e `SH`/`S` como S. Se o tosu não enviar o rank (acontece em alguns replays), a nota é calculada pela acurácia e pelos misses.
 
-## Prévia sem o osu!
+## Demo
 
-`index.html?demo`, `?demo=ss`, `?demo=s`, `?demo=a`, `?demo=b`, `?demo=c`, `?demo=d`,
-`?demo=idle`. Aberto direto do disco, fora do servidor do tosu, o overlay já entra em demo.
+Para ver sem o osu!, use `index.html?demo`. Também aceita `?demo=ss`, `s`, `a`, `b`, `c`, `d` e `idle`. Abrindo o arquivo direto do disco, o demo é ativado automaticamente.
 
 ## Dados
 
-Websocket avançado do tosu em `/websocket/v2`, com `applyFilters` para os campos usados:
-estado, tempo do mapa, hits, mods, pp, rank e `performance.accuracy.100`.
+Usa o websocket `/websocket/v2` do tosu, com `applyFilters` nos campos necessários: estado, tempo do mapa, hits, mods, pp, rank e `performance.accuracy.100`.
 
-## Tipografia e licenças
+## Licenças
 
-IBM Plex Sans variable em `fonts/plex-var.woff2`, SIL Open Font License.
-`deps/reconnecting-websocket.min.js` é MIT.
-
----
-
-Prévias em 2x sobre um fundo simulado.
+- IBM Plex Sans (`fonts/plex-var.woff2`): SIL Open Font License
+- `deps/reconnecting-websocket.min.js`: MIT
