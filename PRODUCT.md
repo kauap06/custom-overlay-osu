@@ -39,6 +39,9 @@ is doing right now".
 - Detects max pp from `performance.accuracy.100`; falls back to `play.pp.maxAchievable`.
 - Outside a play it shows that ceiling alone, centred in the left stage, with the grade at SS.
 - Reads hits, mods, pp and rank during play and from `resultsScreen` after it.
+- Every miss pulses the plate and the current pp red: 70ms in, 60ms held, 240ms out, one
+  animation at a time, no cooldown and no queue — a new miss simply restarts the curve. The counts
+  stay ungated, and slider breaks are counted but never pulse.
 - Rank colours are fixed by the brief: SS/S gold — silver when the play holds HD or FL — A
   green, B blue, C pink, D red.
 - Judgements are fixed by the brief: 100 green, 50 yellow, miss red, SB grey, dots only.
@@ -71,5 +74,7 @@ as a real score.
 ## Accessibility & Inclusion
 
 The plate is display-only, so it exposes each judgement with a text label for assistive
-tech, keeps live text above 4.5:1 on the plate, marks missing values as placeholders, and drops its transitions under
-`prefers-reduced-motion`.
+tech, keeps live text above 4.5:1 on the plate, and marks missing values as placeholders. The fade
+peaks at a soft 15% tint with no flash, arrives in 70ms and leaves in 240ms, and it is drawn by the
+page itself, so the same feedback reaches everyone whatever the machine's motion or appearance
+settings are.

@@ -15,6 +15,7 @@ colors:
   rank-blue: "#6fa8f5"
   rank-pink: "#ec86be"
   rank-red: "#ec7169"
+  miss-ink: "#f0a099"
   mod-reduce: "#38b86b"
   mod-increase: "#e05252"
   mod-auto: "#35c5d5"
@@ -170,5 +171,42 @@ reads `SS` in gold.
 
 ### Progress
 2px line on the plate's top edge, hairline track, filled in the rank colour; linear width
-transition, none when reduced motion is requested. It runs above the shelf, so the hanging
-pucks never cut it.
+transition. It runs above the shelf, so the hanging pucks never cut it.
+
+### Miss and slider break
+The plate pulses on every miss. Each pulse is a 370ms fade — the red wash over the card (15% of
+#ec7169) and the pp shifting to #f0a099 arrive in 70ms, hold 60ms, then leave over the remaining
+240ms, so the red comes in faster than it goes. Numbers only: no flash, no jump. Nothing else
+moves — the judgement counts keep counting, the grade keeps its colour, the shelf does not flicker.
+
+The trigger is the miss total the game reports, and nothing is counted here: every miss and every
+slider break is written to the judgement row on the update that carries it, pulsed or not. One red
+per update that raises the miss count — so repeated telemetry for a total already on screen pulses
+nothing, and a stack that lands two misses in a single update still draws one fade. Slider breaks
+show in the row but never pulse.
+
+The plate has no miss class, no keyframes and no system dependency. The controller owns a single
+frame loop and writes the wash's opacity and the pp's ink mix every frame from the elapsed time
+alone — never from a frame count, so 30 and 300 fps draw the same curve. Nothing is delegated to a
+CSS animation or to Web Animations, so there is nothing for the machine's animation or appearance
+settings to switch off: the wash is plain opacity on its own layer (`will-change: opacity`),
+composited where the renderer has a compositor and painted normally where it does not. Without
+`color-mix` the pp keeps its ink and only the wash tints; without a working `backdrop-filter` the
+plate thickens instead of showing an unfrosted pane. The sheet keeps the timing (`--miss-fade`,
+`--miss-in`, `--miss-hold`); the controller reads it back, so the curve has one source of truth and
+can be retimed without touching JS.
+
+The fade ends on the clock, never on a callback. A timer backstops the frame loop, and the
+telemetry clears a fade whose time is up on its next update, so a window that stops painting —
+hidden, occluded by the game, minimised — can never leave a tint on the plate. The frames only
+draw; they never decide.
+
+There is no cooldown and no queue. A miss that lands while the red is still on screen simply takes
+the screen: the running curve is cut, the wash restarts from zero, and the new fade runs its full
+length from there. Two never overlap, because there is only ever one, and none is ever dropped.
+
+A new play (retry, map change, results) clears the wash and the counter it compares against: the
+counts going backwards is the signal, so a restart never reads as a burst of misses. *(Before this
+rule the plate copied osu!'s own combobreak cadence from `ComboEffects.cs`; it was replaced by a
+simple one: every miss, every time.)*
+per break, reopened by the next hit judgement.

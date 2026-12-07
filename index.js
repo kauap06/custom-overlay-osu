@@ -21,8 +21,178 @@ const ui = {
   rankWrap: $("rankWrap"),
   rank: $("rank"),
   progress: $("progress"),
+  wash: $("wash"),
   judges: {}
 };
+
+/* ---------- miss feedback ----------
+   every miss is one red. nothing is counted here -- every miss and every slider break is written
+   to the judgement row on the update that carries it, pulsed or not -- and the fade is only read
+   off the miss total the game reports.
+
+   no cooldown and no queue: one fade at a time, and a miss that lands while the red is still on
+   screen restarts the curve from zero. nothing waits, nothing stacks, nothing is dropped. */
+
+const MISS_FADE_MS = 370;  /* a fallback only: the stylesheet owns the real length */
+
+const miss = {
+  run: 0,            /* which fade is on screen, so a late callback cannot finish a newer one */
+  active: false,
+  start: 0,
+  endAt: 0,
+  cancel: null,      /* cancels this fade's frame loop and its backstop at once */
+  prevHits: null,
+  duration: MISS_FADE_MS,
+  inMs: 70,
+  holdMs: 60
+};
+
+/* whether a red is on screen, read off the clock and never off a callback: the wash is cleared
+   even if frames stop arriving (a hidden or occluded tosu window stops the frame callback, and the
+   plate must not stay stuck mid-fade because of it) */
+function missBusy() {
+  return performance.now() < miss.endAt;
+}
+
+/* 0 -> 1 over the rise, held flat, then back to 0 in the longer fall, all in wall time */
+function missCurve(elapsed) {
+  const rise = miss.inMs;
+  const apex = rise + miss.holdMs;
+  const fall = Math.max(1, miss.duration - apex);
+  if (elapsed <= rise) return rise > 0 ? Math.min(1, elapsed / rise) : 1;
+  if (elapsed <= apex) return 1;
+  return Math.max(0, 1 - (elapsed - apex) / fall);
+}
+
+function missPaint(value) {
+  const v = value <= 0 ? 0 : value >= 1 ? 1 : value;
+  const text = v === 0 ? "0" : v === 1 ? "1" : v.toFixed(3);
+  if (ui.wash.style.opacity !== text) ui.wash.style.opacity = text;
+  ui.overlay.style.setProperty("--miss-ink-mix", text);
+}
+
+const dropFrame = typeof window.cancelAnimationFrame === "function"
+  ? window.cancelAnimationFrame.bind(window)
+  : (id) => window.clearTimeout(id);
+
+function missStopFade() {
+  if (miss.cancel) miss.cancel();
+  miss.cancel = null;
+}
+
+/* the only animation on the plate: one instance at a time, driven by the clock. a new miss takes
+   the screen from a fade still running; a timer backstops the frame loop, so the red always leaves
+   the screen even when no frame ever comes */
+function missStartFade() {
+  missStopFade();
+  const run = (miss.run += 1);
+  miss.active = true;
+  miss.start = performance.now();
+  miss.endAt = miss.start + miss.duration;
+  missPaint(0);
+
+  let frame = 0;
+  const timer = window.setTimeout(() => missFinish(run), miss.duration + 24);
+  miss.cancel = () => {
+    if (frame) dropFrame(frame);
+    window.clearTimeout(timer);
+  };
+
+  const step = () => {
+    frame = 0;
+    if (run !== miss.run) return;
+    const elapsed = performance.now() - miss.start;
+    if (elapsed >= miss.duration) {
+      missFinish(run);
+      return;
+    }
+    missPaint(missCurve(elapsed));
+    if (typeof window.requestAnimationFrame === "function") frame = window.requestAnimationFrame(step);
+  };
+
+  if (typeof window.requestAnimationFrame === "function") frame = window.requestAnimationFrame(step);
+}
+
+/* idempotent: the frame loop, the backstop and the telemetry all call it, and only the first one
+   counts. a late callback from an older fade is ignored, so it can never finish a newer one */
+function missFinish(run) {
+  if (!miss.active) return;
+  if (run !== undefined && run !== miss.run) return;
+  missStopFade();
+  miss.run += 1;
+  miss.active = false;
+  miss.endAt = 0;
+  missPaint(0);
+}
+
+/* the one place a red starts. no cooldown and no queue: a miss that lands while the red is still
+   on screen simply restarts the curve from zero */
+function missTrigger() {
+  missStartFade();
+}
+
+function missReset() {
+  missStopFade();
+  miss.run += 1;
+  miss.active = false;
+  miss.endAt = 0;
+  missPaint(0);
+  miss.prevHits = null;
+}
+
+/* the controller's whole input, once per update: whether a play is live and the counters it
+   carries. it reads them and never writes them */
+function feedMiss(playing, play, readings) {
+  if (!playing || !play || !play.hits) {
+    missReset();
+    return;
+  }
+
+  /* the fade is over as soon as the clock says so, update or not: this clears the wash on a window
+     that stopped painting, so no rendering callback is ever in the way of the next red */
+  if (miss.active && !missBusy()) missFinish();
+
+  const hits = play.hits;
+  const now = {
+    total: (Number(hits["300"]) || 0) + (Number(hits["100"]) || 0) + (Number(hits["50"]) || 0) + readings.miss,
+    miss: readings.miss,
+    sb: readings.sb
+  };
+
+  const before = miss.prevHits;
+  miss.prevHits = now;
+  if (!before) return;
+
+  /* a retry or a fresh map wipes the counters. start from the new play instead of carrying the
+     old total over, so a restart never reads as misses */
+  if (now.total < before.total || now.miss < before.miss || now.sb < before.sb) {
+    missReset();
+    miss.prevHits = now;
+    return;
+  }
+
+  /* every miss, one red -- no cadence, no cooldown, nothing to wait for */
+  if (now.miss > before.miss) missTrigger();
+}
+
+/* the timeline belongs to the stylesheet: read it back once, so the curve here and the numbers
+   in main.css cannot drift apart. nothing in this file consults the machine's animation or
+   appearance settings -- the fade is drawn by this page and by nothing else */
+function missConfigure() {
+  const style = getComputedStyle(ui.overlay);
+  const read = (name, fallback) => {
+    const ms = parseFloat(style.getPropertyValue(name));
+    return Number.isFinite(ms) && ms > 0 ? ms : fallback;
+  };
+
+  const total = read("--miss-fade", MISS_FADE_MS);
+  miss.duration = total;
+  miss.inMs = Math.min(read("--miss-in", 70), total);
+  miss.holdMs = Math.max(0, Math.min(read("--miss-hold", 60), total - miss.inMs));
+  missPaint(0);
+}
+
+missConfigure();
 
 document.querySelectorAll(".judge").forEach((node) => {
   const key = node.dataset.judge;
@@ -194,7 +364,7 @@ function render(data) {
 
   ui.overlay.classList.toggle("is-idle", !active);
 
-  const hits = playing ? play.hits : atResults ? results.hits : null;
+  const hits = playing ? play && play.hits : atResults ? results && results.hits : null;
   const mods = playing ? play.mods : atResults ? results.mods : null;
 
   /* maximum pp for the map, at 100% accuracy: the ceiling shown outside play */
@@ -217,6 +387,10 @@ function render(data) {
     miss: Number(hits && hits["0"]) || 0,
     sb: Number(hits && hits.sliderBreaks) || 0
   };
+
+  /* the miss controller: fed on every update, so it sees the stillness as well as the events.
+     it reads the counts, never writes them -- the row below is filled in no matter what */
+  feedMiss(playing, play, readings);
 
   Object.keys(ui.judges).forEach((key) => {
     const entry = ui.judges[key];

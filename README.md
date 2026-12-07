@@ -2,6 +2,8 @@
 
 Overlay de performance para **tosu**. Canvas de 340 x 70, fundo transparente.
 
+![gameplay, com a falha piscando o card](preview/demo.gif)
+
 ## Instalação
 
 ```
@@ -13,11 +15,9 @@ escale a fonte na cena: o overlay é desenhado em 340 e só é ampliado.
 
 ## Estados
 
-| jogando | seleção / menu |
+| seleção | resultados |
 | --- | --- |
-| ![gameplay: pp atual, pílula do pp máximo e mods](preview/gameplay.png) | ![sem play: só o pp máximo e o rank SS](preview/idle.png) |
-| **resultados** | **fileira de 8 mods** |
-| ![resultados: pp final, barra cheia](preview/results.png) | ![fileira com oito discos de mod](preview/gameplay-many-mods.png) |
+| ![sem play: só o pp máximo e o rank SS](preview/idle.png) | ![resultados: pp final, barra cheia](preview/results.png) |
 
 ## Elementos
 
@@ -27,6 +27,12 @@ escale a fonte na cena: o overlay é desenhado em 340 e só é ampliado.
 - **100 / 50 / miss / SB** — número e ponto colorido: verde, amarelo, vermelho, cinza.
 - **rank** — cor por nota, e a linha de progresso no topo usa a mesma cor.
 - **mods** — um disco por mod, sigla em branco; o excedente vira `+N`.
+- **falha** — a cada miss o card e o pp esmaecem em vermelho: 70ms para entrar, 60ms parado,
+  240ms para sair — o vermelho chega mais rápido do que sai. Sem cooldown e sem fila: um miss que
+  cai durante a animação recomeça a curva na hora. SB aparece nos números mas não pulsa, e os
+  números contam todos, sempre.
+
+![o card parado, entrando, no pico e saindo](preview/miss.png)
 
 ![4x: o pp atual e a pílula do pp máximo no mesmo eixo](preview/detail.png)
 
@@ -73,7 +79,3 @@ estado, tempo do mapa, hits, mods, pp, rank e `performance.accuracy.100`.
 
 IBM Plex Sans variable em `fonts/plex-var.woff2`, SIL Open Font License.
 `deps/reconnecting-websocket.min.js` é MIT.
-
----
-
-Prévias em 2x sobre um fundo simulado.

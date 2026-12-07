@@ -37,6 +37,7 @@
   --rank: #eac15b;
 
   /* the ceiling pill: the only fixed hue on the plate */
+  --miss-ink: #f0a099;
   --violet: #6f4ae0;
   --violet-ink: #f3eeff;
 }
@@ -89,6 +90,36 @@ body {
     0 3px 10px -8px rgba(0, 0, 0, 0.8);
 }
 
+/* the miss wash. its timing lives here -- 70ms in, 60ms held, 240ms out, so the red arrives a
+   good deal faster than it leaves -- and index.js reads it back, so the curve has one source of
+   truth. the layer itself only carries the red and the
+   opacity it is drawn at; nothing in this file decides when that is, and no class holds it on.
+   opacity alone keeps it a composited layer where the renderer has one, and plain paint where
+   it does not -- the same path works with Windows animation effects off */
+.overlay {
+  --miss-fade: 370ms;
+  --miss-in: 70ms;
+  --miss-hold: 60ms;
+  --miss-ink-mix: 0;
+}
+
+.wash {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: rgba(236, 113, 105, 0.15);
+  opacity: 0;
+  pointer-events: none;
+  will-change: opacity;
+}
+
+/* the pp rides the same curve as the wash: index.js mixes the ink for it. without color-mix
+   the pp simply keeps its ink and only the wash tints */
+.hero-value {
+  color: var(--ink);
+  color: color-mix(in srgb, var(--miss-ink) calc(var(--miss-ink-mix, 0) * 100%), var(--ink));
+}
+
 /* the glass is its own layer: the plate's text can change every frame without
    forcing the blur to be re-rastered, which kept dropping it in captures */
 .card::before {
@@ -100,6 +131,14 @@ body {
   -webkit-backdrop-filter: blur(16px) saturate(150%);
   backdrop-filter: blur(16px) saturate(150%);
   pointer-events: none;
+}
+
+/* no blur to draw with -- an old engine, or a machine that lost rendering acceleration:
+   the plate thickens instead of showing the play through a pane it cannot frost */
+@supports not ((backdrop-filter: blur(4px)) or (-webkit-backdrop-filter: blur(4px))) {
+  .card {
+    background: rgba(14, 14, 18, 0.96);
+  }
 }
 
 /* ---------- current pp ---------- */
@@ -122,7 +161,6 @@ body {
 }
 
 .hero-value {
-  color: var(--ink);
   font-size: 36px;
   font-weight: 600;
   line-height: 1;
@@ -372,9 +410,6 @@ body {
   opacity: 0;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .progress-fill,
-  .rank-value {
-    transition: none;
-  }
-}
+/* no prefers-reduced-motion opt-outs here: this overlay runs inside tosu's own window, and the
+   windows "show animations" switch lands as that query -- the plate has to behave the same
+   whatever the machine's appearance settings say */
